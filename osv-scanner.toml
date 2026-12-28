@@ -1,0 +1,6 @@
+# Ausnahmen für den OSV-Scanner. Jede einzelne gibt ein Mensch frei.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+effectiveUntil = 2027-06-30
+reason = "chrono ohne Betreuung, keine Schwachstelle. Steht nur als abgeschaltete Option von serde_with (über webauthn-rs) in Cargo.lock und wird nicht gebaut. Freigegeben 2026-12-28."

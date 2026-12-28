@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  schedule:
+    # Weekly, to catch newly disclosed vulnerabilities (Mon 04:27 UTC)
+    - cron: "27 4 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rust:
+    uses: Zheng-Bote/flag-me_gallery/.github/workflows/rust.yml@ci-v1
+    permissions:
+      contents: read
+
+  security:
+    uses: Zheng-Bote/flag-me_gallery/.github/workflows/security.yml@ci-v1
+    permissions:
+      contents: read
+
+  linux:
+    uses: Zheng-Bote/flag-me_gallery/.github/workflows/linux.yml@ci-v1
+    permissions:
+      contents: read
