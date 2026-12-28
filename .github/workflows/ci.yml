@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: ["main", "feat/ci-linux"]
+    branches: ["main"]
   schedule:
     # Weekly, to catch newly disclosed vulnerabilities (Mon 04:27 UTC)
     - cron: "27 4 * * 1"
@@ -16,16 +16,16 @@ concurrency:
 
 jobs:
   rust:
-    uses: Zheng-Bote/flag-me_gallery/.github/workflows/rust.yml@feat/ci-linux
+    uses: Zheng-Bote/flag-me_gallery/.github/workflows/rust.yml@ci-v1
     permissions:
       contents: read
 
   security:
-    uses: Zheng-Bote/flag-me_gallery/.github/workflows/security.yml@feat/ci-linux
+    uses: Zheng-Bote/flag-me_gallery/.github/workflows/security.yml@ci-v1
     permissions:
       contents: read
 
   linux:
-    uses: Zheng-Bote/flag-me_gallery/.github/workflows/linux.yml@feat/ci-linux
+    uses: Zheng-Bote/flag-me_gallery/.github/workflows/linux.yml@ci-v1
     permissions:
       contents: read
