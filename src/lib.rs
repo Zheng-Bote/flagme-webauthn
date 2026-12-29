@@ -28,24 +28,31 @@ fn internal(what: &'static str) -> Status {
 }
 
 /// Abweisung; der Aufrufer erfährt absichtlich keinen Grund.
-fn rejected(step: &'static str, reason: &dyn std::fmt::Debug) -> Status {
-    tracing::warn!(step, ?reason, "Prüfung abgewiesen");
+fn rejected(step: &'static str, reason: &str) -> Status {
+    tracing::warn!(step, reason, "Prüfung abgewiesen");
     Status::invalid_argument("Prüfung abgewiesen")
+}
+
+/// Nur der Name der Variante: Ihre Werte könnten Eingaben enthalten (AD-44).
+fn refused(step: &'static str, error: &WebauthnError) -> Status {
+    let text = format!("{error:?}");
+    let end = text.find(|c: char| !c.is_ascii_alphanumeric());
+    rejected(step, &text[..end.unwrap_or(text.len())])
 }
 
 /// Antwort des Browsers. Der Text eines Lesefehlers könnte Eingaben enthalten
 /// und wird deshalb nicht protokolliert.
 fn parse_response<T: DeserializeOwned>(step: &'static str, json: &str) -> Result<T, Status> {
-    serde_json::from_str(json).map_err(|_| rejected(step, &"Antwort unlesbar"))
+    serde_json::from_str(json).map_err(|_| rejected(step, "Antwort unlesbar"))
 }
 
 /// Von iam gespeicherte Werte; unlesbar heißt hier: falscher Vorgang oder defekte Daten.
 fn parse_stored<T: DeserializeOwned>(step: &'static str, bytes: &[u8]) -> Result<T, Status> {
-    serde_json::from_slice(bytes).map_err(|_| rejected(step, &"gespeicherter Stand unlesbar"))
+    serde_json::from_slice(bytes).map_err(|_| rejected(step, "gespeicherter Stand unlesbar"))
 }
 
 fn parse_user(step: &'static str, id: &str) -> Result<Uuid, Status> {
-    Uuid::parse_str(id).map_err(|_| rejected(step, &"user_id ungültig"))
+    Uuid::parse_str(id).map_err(|_| rejected(step, "user_id ungültig"))
 }
 
 impl Verifier {
@@ -75,7 +82,7 @@ impl WebauthnService for Verifier {
                 &request.display_name,
                 Some(request.exclude_credential_ids),
             )
-            .map_err(|e| rejected(STEP, &e))?;
+            .map_err(|e| refused(STEP, &e))?;
         // Ohne auffindbaren Schlüssel wäre die Anmeldung ohne Benutzername unmöglich.
         let selection = options
             .public_key
@@ -102,7 +109,7 @@ impl WebauthnService for Verifier {
         let passkey = self
             .webauthn
             .finish_passkey_registration(&response, &state)
-            .map_err(|e| rejected(STEP, &e))?;
+            .map_err(|e| refused(STEP, &e))?;
         Ok(Response::new(FinishRegistrationResponse {
             credential_id: passkey.cred_id().to_vec(),
             credential: serde_json::to_vec(&passkey).map_err(|_| internal("Passkey"))?,
@@ -117,7 +124,7 @@ impl WebauthnService for Verifier {
         let (options, state) = self
             .webauthn
             .start_discoverable_authentication()
-            .map_err(|e| rejected(STEP, &e))?;
+            .map_err(|e| refused(STEP, &e))?;
         Ok(Response::new(StartAuthenticationResponse {
             options_json: serde_json::to_string(&options.public_key)
                 .map_err(|_| internal("Optionen"))?,
@@ -138,17 +145,17 @@ impl WebauthnService for Verifier {
         let (user, credential_id) = self
             .webauthn
             .identify_discoverable_authentication(&response)
-            .map_err(|e| rejected(STEP, &e))?;
+            .map_err(|e| refused(STEP, &e))?;
         // Der Authenticator nennt das Konto; es muss das sein, dem der Passkey gehört.
         if user != expected || credential_id != passkey.cred_id().as_slice() {
-            return Err(rejected(STEP, &"Passkey gehört nicht zum Konto"));
+            return Err(rejected(STEP, "Passkey gehört nicht zum Konto"));
         }
         let result = self
             .webauthn
             .finish_discoverable_authentication_v2(&response, state, &passkey)
-            .map_err(|e| rejected(STEP, &e))?;
+            .map_err(|e| refused(STEP, &e))?;
         if !result.user_verified() {
-            return Err(rejected(STEP, &"ohne User Verification"));
+            return Err(rejected(STEP, "ohne User Verification"));
         }
         passkey
             .update_credential(&result)

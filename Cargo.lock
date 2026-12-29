@@ -724,8 +724,8 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
 name = "flagme-contracts"
-version = "0.2.0"
-source = "git+https://github.com/Zheng-Bote/flag-me_gallery?tag=contracts-v0.2.0#68f14bb0cf6e8e712b9227909265587cd63e6145"
+version = "0.3.0"
+source = "git+https://github.com/Zheng-Bote/flag-me_gallery?tag=contracts-v0.3.0#b9b60cf35770317ba6d319f5fc763caf77d6ae6b"
 dependencies = [
  "prost",
  "tonic",
@@ -734,13 +734,14 @@ dependencies = [
 
 [[package]]
 name = "flagme-service-core"
-version = "0.2.0"
-source = "git+https://github.com/Zheng-Bote/flagme-service-core?tag=v0.2.0#371c80a9b57ce8fa5ef6477e32ca1c1d9302668a"
+version = "0.3.0"
+source = "git+https://github.com/Zheng-Bote/flagme-service-core?tag=v0.3.0#ed0e5655f0c8750cf2c8e6a27a7286810d5422d0"
 dependencies = [
  "base64 0.22.1",
  "chacha20poly1305",
  "flagme-contracts",
  "getrandom",
+ "http",
  "hyper-util",
  "listenfd",
  "rpassword",
@@ -751,13 +752,17 @@ dependencies = [
  "tokio-stream",
  "tonic",
  "tonic-health",
+ "tonic-types",
  "tower",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
  "zeroize",
 ]
 
 [[package]]
 name = "flagme-webauthn"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -772,7 +777,6 @@ dependencies = [
  "tokio-stream",
  "tonic",
  "tracing",
- "tracing-subscriber",
  "url",
  "uuid",
  "webauthn-rs",
@@ -1460,15 +1464,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nu-ansi-term"
-version = "0.50.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
-dependencies = [
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "num-conv"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1758,6 +1753,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "prost-types"
+version = "0.14.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f29a7c4c7a84cef41a53d338a2d10d4f1b043ea5c3dde26db22ee2c9c1b1c75b"
+dependencies = [
+ "prost",
 ]
 
 [[package]]
@@ -2473,6 +2477,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tonic-types"
+version = "0.14.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f68be3fbf54710917e84ef13628b1ac0fdf106947d95308633c7c3560f770b6"
+dependencies = [
+ "prost",
+ "prost-types",
+ "tonic",
+]
+
+[[package]]
 name = "tower"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2530,20 +2545,6 @@ name = "tracing-core"
 version = "0.1.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
-dependencies = [
- "valuable",
-]
-
-[[package]]
-name = "tracing-log"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee855f1f400bd0e5c02d150ae5de3840039a3f54b025156404e34c23c03f47c3"
-dependencies = [
- "log",
- "once_cell",
- "tracing-core",
-]
 
 [[package]]
 name = "tracing-subscriber"
@@ -2552,15 +2553,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213"
 dependencies = [
  "matchers",
- "nu-ansi-term",
  "once_cell",
  "regex-automata",
  "sharded-slab",
- "smallvec",
  "thread_local",
  "tracing",
  "tracing-core",
- "tracing-log",
 ]
 
 [[package]]
@@ -2630,12 +2628,6 @@ dependencies = [
  "serde_core",
  "wasm-bindgen",
 ]
-
-[[package]]
-name = "valuable"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "want"
