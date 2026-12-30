@@ -724,8 +724,8 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
 name = "flagme-contracts"
-version = "0.8.0"
-source = "git+https://github.com/Zheng-Bote/flag-me_gallery?tag=contracts-v0.8.0#ae03205efb5c368dd1bc65e5ea6db6dc772fae76"
+version = "0.9.0"
+source = "git+https://github.com/Zheng-Bote/flag-me_gallery?tag=contracts-v0.9.0#6f7659d06765bb9910c7bb327dc925457dbb8784"
 dependencies = [
  "prost",
  "tonic",
@@ -734,8 +734,8 @@ dependencies = [
 
 [[package]]
 name = "flagme-service-core"
-version = "0.8.0"
-source = "git+https://github.com/Zheng-Bote/flagme-service-core?tag=v0.8.0#98c6d4acf06ff291322162dea0db763985815344"
+version = "0.9.0"
+source = "git+https://github.com/Zheng-Bote/flagme-service-core?tag=v0.9.0#57a878a8c8d25ff9295b8d681b4888dffaee2068"
 dependencies = [
  "base64 0.22.1",
  "chacha20poly1305",
@@ -762,7 +762,7 @@ dependencies = [
 
 [[package]]
 name = "flagme-webauthn"
-version = "0.7.0"
+version = "0.9.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
